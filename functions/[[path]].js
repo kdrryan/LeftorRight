@@ -3,7 +3,7 @@ const WORKER_ORIGIN = 'https://left-or-right.christainmichael22.workers.dev';
 export async function onRequest(context) {
   const incoming = new URL(context.request.url);
   if (!incoming.pathname.startsWith('/api/') && !incoming.pathname.startsWith('/uploads/')) {
-    return new Response('Not found', { status: 404 });
+    return context.next();
   }
 
   const target = new URL(incoming.pathname + incoming.search, WORKER_ORIGIN);

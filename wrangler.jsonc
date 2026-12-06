@@ -3,6 +3,7 @@
   "name": "left-or-right",
   "main": "src/index.js",
   "compatibility_date": "2026-12-06",
+  "keep_vars": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -10,7 +11,8 @@
   },
   "d1_databases": [
     {
-      "binding": "DB"
+      "binding": "DB",
+      "database_name": "left-or-right-db"
     }
   ]
 }

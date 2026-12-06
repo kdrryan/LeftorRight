@@ -293,12 +293,19 @@ async function handleApi(request, env, url, voterId) {
   return json({ error: 'Not found.' }, 404);
 }
 
-async function handleImage(url, env) {
+async function handleImage(request, url, env) {
   const match = url.pathname.match(/^\/uploads\/([0-9a-f-]{36})$/i);
   if (!match) return new Response('Not found', { status: 404 });
   if (!env.DB) return new Response('Database is not ready', { status: 503 });
   await ensureSchema(env.DB);
-  const row = await env.DB.prepare('SELECT content_type, data FROM images WHERE key = ?').bind(match[1]).first();
+  // Require a visitor cookie or an authenticated admin session for image delivery.
+  const visitor = cookieValue(request, 'voter');
+  const admin = await isAdmin(request, env);
+  if (!visitor && !admin) return new Response('Not found', { status: 404 });
+  const row = await env.DB.prepare(
+    'SELECT images.content_type, images.data FROM images ' +
+    'JOIN entries ON entries.image = ? WHERE images.key = ? AND (entries.active = 1 OR ? = 1) LIMIT 1'
+  ).bind('/uploads/' + match[1], match[1], admin ? 1 : 0).first();
   if (!row) return new Response('Not found', { status: 404 });
   let bytes;
   if (row.data instanceof ArrayBuffer) {
@@ -318,7 +325,7 @@ async function handleImage(url, env) {
   return new Response(bytes, {
     headers: {
       'Content-Type': row.content_type,
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': 'private, no-store, max-age=0',
       'X-Content-Type-Options': 'nosniff'
     }
   });
@@ -337,7 +344,7 @@ export default {
         if (request.method === 'OPTIONS') response = new Response(null, { status: 204 });
         else response = await handleApi(request, env, url, effectiveVoter);
       } else if (url.pathname.startsWith('/uploads/')) {
-        response = request.method === 'GET' ? await handleImage(url, env) : new Response('Method not allowed', { status: 405 });
+        response = request.method === 'GET' ? await handleImage(request, url, env) : new Response('Method not allowed', { status: 405 });
       } else if (env.ASSETS) {
         response = await env.ASSETS.fetch(request);
       } else {

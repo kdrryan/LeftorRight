@@ -237,7 +237,7 @@ async function handleApi(request, env, url) {
       const key = crypto.randomUUID();
       await db.batch([
         db.prepare('INSERT INTO images(key, content_type, data, size) VALUES(?, ?, ?, ?)').bind(key, type, bytes, bytes.length),
-        db.prepare('INSERT INTO entries(title, category, description, image) VALUES(?, '', ?, ?)').bind(title, description, '/uploads/' + key)
+        db.prepare('INSERT INTO entries(title, category, description, image) VALUES(?, ?, ?, ?)').bind(title, '', description, '/uploads/' + key)
       ]);
       return json({ ok: true }, 201);
     }

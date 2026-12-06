@@ -137,3 +137,13 @@ h1{font-size:26px}
 
 /* Lift the footer label slightly without changing the page layout. */
 footer{transform:translateY(-14px)}
+
+/* Admin multi-select deletion */
+.admin-bulk-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f7f8fa;border-radius:9px;padding:12px;margin-top:16px}
+.admin-bulk-tools label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.admin-bulk-tools input{width:17px;height:17px}
+.admin-bulk-tools span{font-size:13px;color:#65676b}
+.admin-bulk-tools .danger,.cards button.danger{background:#d93025;color:#fff}
+.cards .admin-select{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin-bottom:9px}
+.cards .admin-select input{width:17px;height:17px}
+#admin-msg{font-size:13px;color:#65676b}

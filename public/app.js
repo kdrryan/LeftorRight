@@ -29,15 +29,20 @@ function showMsg(id,msg){$(id).textContent=msg}
 
 async function compressImage(file){
   let source=null,width=0,height=0,cleanup=()=>{};
+  const header=new Uint8Array(await file.slice(0,16).arrayBuffer());
+  let actualType=file.type;
+  if(header[0]===0x52&&header[1]===0x49&&header[2]===0x46&&header[3]===0x46&&header[8]===0x57&&header[9]===0x45&&header[10]===0x42&&header[11]===0x50)actualType='image/webp';
+  else if(header[0]===0xff&&header[1]===0xd8&&header[2]===0xff)actualType='image/jpeg';
+  else if(header[0]===0x89&&header[1]===0x50&&header[2]===0x4e&&header[3]===0x47)actualType='image/png';
+  const normalized=new Blob([file],{type:actualType||'application/octet-stream'});
   try{
     if(typeof createImageBitmap==='function'){
-      try{source=await createImageBitmap(file);width=source.width;height=source.height;cleanup=()=>source.close?.()}catch(_){}
+      try{source=await createImageBitmap(normalized);width=source.width;height=source.height;cleanup=()=>source.close?.()}catch(_){}
     }
     if(!source){
-      const url=URL.createObjectURL(file);
-      cleanup=()=>URL.revokeObjectURL(url);
+      const url=URL.createObjectURL(normalized);cleanup=()=>URL.revokeObjectURL(url);
       const img=new Image();img.decoding='async';img.src=url;
-      await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Browser tidak dapat membaca file gambar ini.'))});
+      await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Browser tidak dapat membaca format gambar. Coba simpan ulang foto sebagai JPG atau PNG.'))});
       source=img;width=img.naturalWidth;height=img.naturalHeight;
     }
     if(!width||!height)throw Error('Ukuran gambar tidak terbaca.');

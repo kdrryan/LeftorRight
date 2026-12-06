@@ -71,13 +71,32 @@ let selectedUploadFiles=[];
 function clearUploadPreviews(){
   $('#upload-preview').replaceChildren();
 }
-function renderUploadPreviews(files){
-  selectedUploadFiles=Array.from(files||[]);
+async function renderUploadPreviews(files){
+  const picked=Array.from(files||[]);
+  selectedUploadFiles=[];
   clearUploadPreviews();
-  if(selectedUploadFiles.length>50){
-    selectedUploadFiles=[];
+  clearUploadPreviews();
+  if(picked.length>50){
     $('#upload').elements.image.value='';
     showMsg('#upload-msg','Maksimal 50 foto dalam satu batch.');
+    return;
+  }
+  showMsg('#upload-msg','Membaca '+picked.length+' foto dari perangkat…');
+  try{
+    for(const file of picked){
+      const buffer=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(reader.error||Error('File tidak dapat dibaca dari perangkat.'));
+        reader.onabort=()=>reject(Error('Pembacaan file dibatalkan.'));
+        reader.readAsArrayBuffer(file);
+      });
+      selectedUploadFiles.push(new File([buffer],file.name,{type:file.type,lastModified:file.lastModified}));
+    }
+  }catch(err){
+    selectedUploadFiles=[];
+    $('#upload-preview').replaceChildren();
+    showMsg('#upload-msg','Tidak bisa membaca foto dari sumber pilihan. Pilih foto yang tersimpan langsung di perangkat (bukan pratinjau cloud), lalu coba lagi. Detail: '+(err.message||'akses file gagal'));
     return;
   }
   selectedUploadFiles.forEach((file,index)=>{

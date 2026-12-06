@@ -189,7 +189,59 @@ $('#upload').addEventListener('submit',async e=>{
     button.disabled=false;
   }
 });
-async function loadAdmin(){try{const d=await api('/api/admin/list');$('#admin-list').innerHTML=d.entries.map((x,i)=>'<article><img loading="lazy" decoding="async" src="'+x.image+'" alt=""><h3></h3><p>'+x.votes+' votes · '+(x.active?'Ditampilkan':'Disembunyikan')+'</p><button data-hide="'+x.id+'" data-active="'+(x.active?0:1)+'">'+(x.active?'Sembunyikan':'Tampilkan')+'</button> <button data-delete="'+x.id+'">Hapus</button></article>').join('');[...$('#admin-list').querySelectorAll('h3')].forEach((h,i)=>h.textContent=d.entries[i].title);$('#admin-list').querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{await api('/api/admin/entry/'+b.dataset.hide,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:Number(b.dataset.active)})});loadAdmin()});$('#admin-list').querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus karya ini?')){await api('/api/admin/entry/'+b.dataset.delete,{method:'DELETE'});loadAdmin()}})}catch(e){showMsg('#login-msg',translateError(e.message))}}
+let selectedAdminIds=new Set(),adminEntries=[];
+function updateBulkDeleteUI(){
+ const count=selectedAdminIds.size;
+ $('#bulk-delete').disabled=count===0;
+ $('#bulk-delete').textContent=count?'Hapus pilihan ('+count+')':'Hapus pilihan';
+ $('#admin-select-all').checked=adminEntries.length>0&&adminEntries.every(x=>selectedAdminIds.has(x.id));
+ $('#admin-select-all').indeterminate=count>0&&count<adminEntries.length;
+ $('#admin-selected-count').textContent=count+' dipilih';
+}
+async function loadAdmin(){
+ try{
+  const d=await api('/api/admin/list');
+  adminEntries=d.entries;
+  selectedAdminIds=new Set([...selectedAdminIds].filter(id=>adminEntries.some(x=>x.id===id)));
+  const list=$('#admin-list');list.replaceChildren();
+  for(const x of adminEntries){
+   const card=document.createElement('article');
+   const selectLabel=document.createElement('label');selectLabel.className='admin-select';
+   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selectedAdminIds.has(x.id);checkbox.setAttribute('aria-label','Pilih '+x.title);
+   checkbox.addEventListener('change',()=>{if(checkbox.checked)selectedAdminIds.add(x.id);else selectedAdminIds.delete(x.id);updateBulkDeleteUI()});
+   selectLabel.append(checkbox,document.createTextNode(' Pilih'));
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=x.image;img.alt='';
+   const title=document.createElement('h3');title.textContent=x.title;
+   const info=document.createElement('p');info.textContent=x.votes+' votes · '+(x.active?'Ditampilkan':'Disembunyikan');
+   const hide=document.createElement('button');hide.textContent=x.active?'Sembunyikan':'Tampilkan';
+   hide.addEventListener('click',async()=>{try{await api('/api/admin/entry/'+x.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:x.active?0:1})});await loadAdmin()}catch(e){showMsg('#admin-msg',translateError(e.message))}});
+   const del=document.createElement('button');del.dataset.delete=x.id;del.textContent='Hapus';
+   del.addEventListener('click',async()=>{if(confirm('Hapus karya ini?')){try{await api('/api/admin/entry/'+x.id,{method:'DELETE'});selectedAdminIds.delete(x.id);await loadAdmin()}catch(e){showMsg('#admin-msg',translateError(e.message))}}});
+   card.append(selectLabel,img,title,info,hide,del);list.append(card);
+  }
+  updateBulkDeleteUI();
+ }catch(e){showMsg('#login-msg',translateError(e.message))}
+}
+$('#admin-select-all').addEventListener('change',()=>{
+ if($('#admin-select-all').checked)adminEntries.forEach(x=>selectedAdminIds.add(x.id));
+ else selectedAdminIds.clear();
+ $('#admin-list').querySelectorAll('.admin-select input').forEach(input=>{input.checked=$('#admin-select-all').checked});
+ updateBulkDeleteUI();
+});
+$('#bulk-delete').addEventListener('click',async()=>{
+ const ids=[...selectedAdminIds];
+ if(!ids.length)return;
+ if(!confirm('Hapus '+ids.length+' karya yang dipilih? Tindakan ini tidak dapat dibatalkan.'))return;
+ const button=$('#bulk-delete');button.disabled=true;
+ let deleted=0,failed=0;
+ for(const id of ids){
+  try{await api('/api/admin/entry/'+id,{method:'DELETE'});selectedAdminIds.delete(id);deleted++}
+  catch(_){failed++}
+  button.textContent='Menghapus… '+(deleted+failed)+'/'+ids.length;
+ }
+ await loadAdmin();
+ showMsg('#admin-msg','Selesai: '+deleted+' berhasil dihapus'+(failed?', '+failed+' gagal.':' .'));
+});
 $('#logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST'});$('#dashboard').hidden=true;$('#login').hidden=false};
 // Deter casual image saving/opening in public pages. This is not DRM.
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#vote,#top'))e.preventDefault()});

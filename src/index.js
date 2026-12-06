@@ -148,7 +148,7 @@ async function handleApi(request, env, url) {
   }
 
   if (method === 'GET' && route === '/api/leaderboard') {
-    const result = await db.prepare('SELECT id, title, category, image, rating, votes, votes * 10 AS points FROM entries WHERE active = 1 ORDER BY votes DESC, id ASC LIMIT 30').all();
+    const result = await db.prepare('SELECT id, title, category, image, rating, votes, votes * 10 AS points FROM entries WHERE active = 1 AND votes > 0 ORDER BY votes DESC, id ASC LIMIT 30').all();
     return json({ entries: result.results });
   }
 

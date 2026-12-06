@@ -19,7 +19,7 @@ p{line-height:1.5}
 .message{background:#f0f2f5;padding:12px 14px;border-radius:8px;margin:14px 0;color:#4b4f56;font-size:14px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:14px;margin:20px 0}
 .submission{border:1px solid #dddfe2;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:16px;background:#fff;min-width:0}
-.submission img{display:block;width:100%;height:500px;object-fit:cover;background:#e4e6eb}
+.submission img{display:block;width:100%;height:580px;object-fit:cover;background:#e4e6eb}
 .submission h2{font-size:18px;padding:0 12px;margin:14px 0}
 .submission button{width:85%;max-width:250px}
 .versus{text-align:center;color:#65676b;font-size:13px;font-weight:700}
@@ -73,7 +73,7 @@ h1{font-size:26px}
     border-radius:8px;
   }
   .submission img{
-    height:clamp(190px,55vw,270px);
+    height:clamp(220px,62vw,310px);
   }
   .submission h2{
     font-size:13px;
@@ -95,7 +95,7 @@ h1{font-size:26px}
 }
 @media(max-width:360px){
   .pair{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:5px}
-  .submission img{height:175px}
+  .submission img{height:195px}
   .submission h2{font-size:12px}
   .submission button{font-size:10px}
 }

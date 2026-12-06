@@ -1,0 +1,9 @@
+{
+  "name": "left-or-right",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first school creativity voting website",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.5.0" }
+}

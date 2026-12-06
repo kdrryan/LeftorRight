@@ -18,7 +18,7 @@ This project is for school artwork, clubs, projects, posters, events, and other 
 
 ## Free Cloudflare deployment
 
-The Cloudflare version uses a Workers Free plan Worker and one D1 database. Pictures are stored as database BLOBs, so no separate image-storage service or paid storage account is required.
+The Cloudflare version uses a Workers Free plan Worker and one D1 database. Pictures are stored inside the database, so no separate image-storage service or paid storage account is required.
 
 The Cloudflare version has conservative storage limits to stay below D1's Free plan limits:
 - Maximum image size: 1.4 MB each
@@ -30,13 +30,13 @@ The Cloudflare version has conservative storage limits to stay below D1's Free p
 
 1. Create or sign in to a Cloudflare account at https://dash.cloudflare.com/.
 2. Open **Workers & Pages** and choose **Create application**.
-3. Choose **Import a repository** / **Connect to Git**, then connect GitHub and select \`kdrryan/LeftorRight\` on the \`main\` branch.
-4. Use the repository's \`wrangler.jsonc\` configuration and deploy the Worker. Its D1 binding is named \`DB\`; Wrangler can automatically provision the database when deploying from the dashboard.
-5. In the Worker, open **Settings / Bindings** and confirm a D1 database binding named \`DB\` is attached. If it was not created automatically, add a D1 database binding with variable name \`DB\`.
+3. Choose **Import a repository** / **Connect to Git**, then connect GitHub and select **kdrryan/LeftorRight** on the **main** branch.
+4. Use the repository's **wrangler.jsonc** configuration and deploy the Worker. Its D1 binding is named **DB**; Wrangler can automatically provision the database when deploying from the dashboard.
+5. In the Worker, open **Settings / Bindings** and confirm a D1 database binding named **DB** is attached. If it was not created automatically, add a D1 database binding with variable name **DB**.
 6. Open **Settings / Variables and Secrets**. Add these as **Secrets**, not public variables:
-   - \`ADMIN_PASSWORD\`: choose a new, unique admin password. Do not reuse a password shared in chat.
-   - \`ADMIN_SESSION_SECRET\`: a random secret of at least 32 characters.
-7. Save the settings and redeploy the Worker. Open its \`workers.dev\` address.
+   - **ADMIN_PASSWORD**: choose a new, unique admin password. Do not reuse a password shared in chat.
+   - **ADMIN_SESSION_SECRET**: a random secret of at least 32 characters.
+7. Save the settings and redeploy the Worker. Open its **workers.dev** address.
 
 The Worker creates its database tables automatically the first time it receives an API request. No command line or SQL editor is required.
 
@@ -48,10 +48,10 @@ Stay on **Workers Free**. Do not choose a Paid plan or enable paid add-ons. The 
 
 Requires Node.js 22.5 or newer.
 
-1. Copy \`.env.example\` to \`.env\`.
-2. Set \`ADMIN_PASSWORD\` and a unique \`ADMIN_SESSION_SECRET\` of at least 32 characters.
-3. Run \`npm start\`.
-4. Open \`http://localhost:3000\`.
+1. Copy the .env.example file to .env.
+2. Set ADMIN_PASSWORD and a unique ADMIN_SESSION_SECRET of at least 32 characters.
+3. Run npm start.
+4. Open http://localhost:3000.
 
 ## Security notes
 

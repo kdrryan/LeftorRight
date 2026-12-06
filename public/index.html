@@ -1,8 +1,89 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1877f2"><title>Left Or Right</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
-<body><header><a class="brand" href="#">Left Or Right</a><nav><button data-tab="vote" class="active">Vote</button><button data-tab="top">Top picks</button><button data-tab="admin">Admin</button></nav></header>
-<main>
-<section id="vote" class="page"><p class="eyebrow">THE COMMUNITY PICK</p><h1>Left or Right?</h1><p>Choose the school submission you like better.</p><div id="vote-msg" class="message">Loading…</div><div id="pair" class="pair" hidden><article><img id="left-img" alt="Left submission"><h2 id="left-title"></h2><button id="left-btn">Choose left</button></article><b>OR</b><article><img id="right-img" alt="Right submission"><h2 id="right-title"></h2><button id="right-btn">Choose right</button></article></div><button id="skip" class="secondary" hidden>Skip pair</button><p class="fine">Vote for artwork, clubs, projects and events—not a person's appearance.</p></section>
-<section id="top" class="page" hidden><p class="eyebrow">COMMUNITY FAVOURITES</p><h1>Top picks</h1><div id="leaderboard" class="cards"></div></section>
-<section id="admin" class="page" hidden><p class="eyebrow">SITE MANAGEMENT</p><h1>Admin</h1><form id="login" class="panel"><h2>Administrator sign in</h2><input id="password" type="password" placeholder="Admin password" required><button>Sign in</button><p id="login-msg"></p></form><div id="dashboard" hidden><form id="upload" class="panel"><h2>Upload a picture</h2><label>Title<input name="title" required maxlength="70"></label><label>Category<select name="category"><option value="artwork">Artwork</option><option value="club">Club</option><option value="project">Project</option><option value="event">Event</option><option value="school-life">School life</option></select></label><label>Description<textarea name="description" maxlength="180"></textarea></label><label>Image<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required><small>Hosted version: JPG, PNG, or WEBP up to 1.4 MB.</small></label><label class="check"><input name="permission" value="yes" type="checkbox" required>I have rights to publish this image and permission from anyone identifiable in it, including guardian permission where required.</label><label class="check"><input name="content" value="yes" type="checkbox" required>This is a school-related submission, not an appearance ranking.</label><button>Upload picture</button><p id="upload-msg"></p></form><button id="logout" class="secondary">Sign out</button><div id="admin-list" class="cards"></div></div></section>
-</main><footer>Left Or Right · Made for school creativity and community picks</footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b62">
+  <meta name="description" content="A community voting space for school creativity, projects, clubs and events.">
+  <title>Left Or Right — Community Picks</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Left Or Right home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+      <span class="brand-name">left<span>or</span>right</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button data-tab="vote" class="active"><span class="nav-icon">↔</span> Vote</button>
+      <button data-tab="top"><span class="nav-icon">✦</span> Top picks</button>
+      <button data-tab="admin"><span class="nav-icon">⚙</span> Admin</button>
+    </nav>
+    <div class="header-note"><span class="live-dot"></span> COMMUNITY EDITION</div>
+  </header>
+
+  <main>
+    <section id="vote" class="page vote-page">
+      <div class="intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR COMMUNITY. YOUR PICK.</div>
+        <h1>Good ideas deserve<br><span>the spotlight.</span></h1>
+        <p class="intro-copy">Two submissions. One choice. Help celebrate the creativity happening around your school.</p>
+        <div class="intro-tags"><span>✳ Creative projects</span><span>✳ Clubs & events</span><span>✳ Community favourites</span></div>
+      </div>
+
+      <div class="vote-shell">
+        <div class="vote-heading">
+          <div><span class="section-kicker">THE DAILY DUEL</span><h2>Which one gets your vote?</h2></div>
+          <div class="vote-counter"><span class="counter-dot"></span> PICK ONE</div>
+        </div>
+        <div id="vote-msg" class="message" role="status">Loading submissions…</div>
+        <div id="pair" class="pair" hidden>
+          <article class="submission-card">
+            <div class="submission-image-wrap"><span class="choice-label">OPTION A</span><img id="left-img" alt="First school submission"></div>
+            <div class="submission-info"><h3 id="left-title"></h3><button id="left-btn" class="vote-button">Choose this <span>↗</span></button></div>
+          </article>
+          <div class="versus"><span>OR</span></div>
+          <article class="submission-card">
+            <div class="submission-image-wrap"><span class="choice-label">OPTION B</span><img id="right-img" alt="Second school submission"></div>
+            <div class="submission-info"><h3 id="right-title"></h3><button id="right-btn" class="vote-button">Choose this <span>↗</span></button></div>
+          </article>
+        </div>
+        <div class="vote-bottom"><span>Can’t decide? You can skip this pair.</span><button id="skip" class="skip-button" hidden>Skip this pair <span>→</span></button></div>
+      </div>
+
+      <div class="community-note"><span class="note-icon">♡</span><p><strong>Keep it kind.</strong> Vote for ideas, artwork and school projects — never for a person’s appearance. Only approved, permission-cleared submissions belong here.</p></div>
+    </section>
+
+    <section id="top" class="page content-page" hidden>
+      <div class="page-heading"><div class="eyebrow"><span class="eyebrow-line"></span> THE COMMUNITY FAVOURITES</div><h1>Top <span>picks.</span></h1><p>See which school submissions are getting the love.</p></div>
+      <div id="leaderboard" class="cards"></div>
+    </section>
+
+    <section id="admin" class="page content-page" hidden>
+      <div class="page-heading"><div class="eyebrow"><span class="eyebrow-line"></span> BEHIND THE SCENES</div><h1>Admin <span>studio.</span></h1><p>Manage submissions and keep the community board up to date.</p></div>
+      <form id="login" class="panel login-panel">
+        <div class="panel-symbol">⌘</div><h2>Welcome back</h2><p>Sign in to manage the board.</p>
+        <label for="password">Administrator password</label><input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+        <button class="primary-button">Sign in <span>→</span></button><p id="login-msg" class="form-message" role="status"></p>
+      </form>
+      <div id="dashboard" hidden>
+        <form id="upload" class="panel upload-panel">
+          <div class="panel-top"><div><span class="section-kicker">NEW SUBMISSION</span><h2>Add to the board</h2></div><span class="upload-mark">＋</span></div>
+          <label>Submission title<input name="title" required maxlength="70" placeholder="Give this project a name"></label>
+          <label>Category<select name="category"><option value="artwork">Artwork</option><option value="club">Club</option><option value="project">Project</option><option value="event">Event</option><option value="school-life">School life</option></select></label>
+          <label>Description<textarea name="description" maxlength="180" placeholder="A short description (optional)"></textarea></label>
+          <label>Picture<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG or WEBP · up to 1.4 MB</small></label>
+          <label class="check"><input name="permission" value="yes" type="checkbox" required><span>I have the right to publish this image and permission from anyone identifiable in it, including guardian permission where required.</span></label>
+          <label class="check"><input name="content" value="yes" type="checkbox" required><span>This is a school-related submission, not an appearance ranking.</span></label>
+          <button class="primary-button">Publish submission <span>↗</span></button><p id="upload-msg" class="form-message" role="status"></p>
+        </form>
+        <div class="admin-list-heading"><div><span class="section-kicker">CONTENT CONTROL</span><h2>Manage submissions</h2></div><button id="logout" class="secondary">Sign out</button></div>
+        <div id="admin-list" class="cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><a class="footer-brand" href="#">left<span>or</span>right</a><span>Made for school creativity & community picks.</span><span class="footer-dot">●</span></footer>
+</body>
+</html>

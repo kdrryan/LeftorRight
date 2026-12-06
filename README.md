@@ -30,7 +30,7 @@ The Cloudflare version has conservative storage limits to stay below D1's Free p
 
 1. Create or sign in to a Cloudflare account at https://dash.cloudflare.com/.
 2. Open **Workers & Pages** and choose **Create application**.
-3. Choose **Import a repository** / **Connect to Git**, then connect GitHub and select **kdrryan/LeftorRight** on the **main** branch.
+3. Choose **Import a repository** / **Connect to Git**, then connect GitHub and select this project's repository on the **main** branch.
 4. Use the repository's **wrangler.jsonc** configuration and deploy the Worker. Its D1 binding is named **DB**; Wrangler can automatically provision the database when deploying from the dashboard.
 5. In the Worker, open **Settings / Bindings** and confirm a D1 database binding named **DB** is attached. If it was not created automatically, add a D1 database binding with variable name **DB**.
 6. Open **Settings / Variables and Secrets**. Add these as **Secrets**, not public variables:

@@ -1,9 +1,18 @@
 {
   "name": "left-or-right",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Mobile-first school creativity voting website",
+  "description": "Mobile-first school-submission voting website",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=22.5.0" }
+  "scripts": {
+    "start": "node server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
 }

@@ -22,9 +22,17 @@ async function ensureSchema(db) {
       const columns = await db.prepare('PRAGMA table_info(votes)').all();
       if (!columns.results.some(column => column.name === 'selected_id')) {
         await db.exec('ALTER TABLE votes ADD COLUMN selected_id INTEGER');
-        // Previous counts included both winners and losers, so they cannot be
-        // converted into true vote totals. Start accurate totals from migration.
+        // Old totals counted match appearances, not actual selections.
         await db.exec('UPDATE entries SET votes = 0');
+      }
+      const indexes = await db.prepare('PRAGMA index_list(votes)').all();
+      if (indexes.results.some(index => index.unique)) {
+        await db.exec(
+          'CREATE TABLE votes_new (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, pair TEXT NOT NULL, selected_id INTEGER);' +
+          'INSERT INTO votes_new(id, voter, pair, selected_id) SELECT id, voter, pair, selected_id FROM votes;' +
+          'DROP TABLE votes;' +
+          'ALTER TABLE votes_new RENAME TO votes;'
+        );
       }
     })();
     schemaPromises.set(db, pending);
@@ -140,12 +148,11 @@ async function handleApi(request, env, url) {
   }
 
   if (method === 'GET' && route === '/api/leaderboard') {
-    const result = await db.prepare('SELECT id, title, category, image, rating, votes FROM entries WHERE active = 1 ORDER BY rating DESC, votes DESC LIMIT 30').all();
+    const result = await db.prepare('SELECT id, title, category, image, rating, votes, votes * 10 AS points FROM entries WHERE active = 1 ORDER BY votes DESC, id ASC LIMIT 30').all();
     return json({ entries: result.results });
   }
 
   if (method === 'POST' && route === '/api/vote') {
-    if (rateLimited('vote:' + clientKey(request), 30, 60_000)) return json({ error: 'Please slow down.' }, 429);
     const voter = cookieValue(request, 'voter');
     if (!voter) return json({ error: 'Refresh and try again.' }, 400);
     const body = await request.json().catch(() => ({}));
@@ -167,10 +174,9 @@ async function handleApi(request, env, url) {
         db.prepare('UPDATE entries SET rating = rating + ? WHERE id = ?').bind(-32 * expectedWinner, loser.id)
       ]);
     } catch (error) {
-      if (/unique|constraint/i.test(String(error && error.message))) return json({ error: 'You already voted on this pair.' }, 409);
       throw error;
     }
-    return json({ ok: true });
+    return json({ ok: true, pointsEarned: 10 });
   }
 
   if (method === 'POST' && route === '/api/admin/login') {

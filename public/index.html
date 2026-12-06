@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,35 +9,35 @@
 <script src="/app.js?v=simple-2" defer></script>
 </head>
 <body>
-<header><a class="brand" href="#">Left Or Right</a><nav aria-label="Main navigation"><button data-tab="vote" class="active">Vote</button><button data-tab="top">Top picks</button><button data-tab="admin">Admin</button></nav></header>
+<header><a class="brand" href="#">Left Or Right</a><nav aria-label="Navigasi utama"><button data-tab="vote" class="active">Voting</button><button data-tab="top">Terpopuler</button><button data-tab="admin">Admin</button></nav></header>
 <main>
 <section id="vote" class="page">
-<div class="page-title"><h1>Left or Right?</h1><p>Choose the school submission you like better.</p></div>
-<div id="vote-msg" class="message" role="status">Loading…</div>
+<div class="page-title"><h1>Kiri atau Kanan?</h1><p>Pilih karya sekolah yang paling kamu suka.</p></div>
+<div id="vote-msg" class="message" role="status">Memuat…</div>
 <div id="pair" class="pair" hidden>
-<article class="submission"><img id="left-img" alt="Left submission"><h2 id="left-title"></h2><button id="left-btn">Choose left</button></article>
-<div class="versus">OR</div>
-<article class="submission"><img id="right-img" alt="Right submission"><h2 id="right-title"></h2><button id="right-btn">Choose right</button></article>
+<article class="submission"><img id="left-img" alt="Karya kiri"><h2 id="left-title"></h2><button id="left-btn">Pilih kiri</button></article>
+<div class="versus">ATAU</div>
+<article class="submission"><img id="right-img" alt="Karya kanan"><h2 id="right-title"></h2><button id="right-btn">Pilih kanan</button></article>
 </div>
-<button id="skip" class="secondary" hidden>Skip pair</button>
-<p class="fine">Vote for projects and ideas, not people's appearance.</p>
+<button id="skip" class="secondary" hidden>Lewati pasangan</button>
+<p class="fine">Pilih karya dan ide, bukan penampilan orang.</p>
 </section>
-<section id="top" class="page" hidden><h1>Top picks</h1><div id="leaderboard" class="cards"></div></section>
+<section id="top" class="page" hidden><h1>Terpopuler</h1><div id="leaderboard" class="cards"></div></section>
 <section id="admin" class="page" hidden>
 <h1>Admin</h1>
-<form id="login" class="panel"><h2>Sign in</h2><input id="password" type="password" placeholder="Admin password" required autocomplete="current-password"><button>Sign in</button><p id="login-msg" role="status"></p></form>
+<form id="login" class="panel"><h2>Masuk</h2><input id="password" type="password" placeholder="Kata sandi admin" required autocomplete="current-password"><button>Masuk</button><p id="login-msg" role="status"></p></form>
 <div id="dashboard" hidden>
 <form id="upload" class="panel">
-<h2>Upload a picture</h2>
-<label>Title<input name="title" required maxlength="70"></label>
-<label>Category<select name="category"><option value="artwork">Artwork</option><option value="club">Club</option><option value="project">Project</option><option value="event">Event</option><option value="school-life">School life</option></select></label>
-<label>Description<textarea name="description" maxlength="180"></textarea></label>
-<label>Image<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG or WEBP · max 1.4 MB</small></label>
-<label class="check"><input name="permission" value="yes" type="checkbox" required><span>I have permission to publish this image and consent from identifiable people, including guardians where required.</span></label>
-<label class="check"><input name="content" value="yes" type="checkbox" required><span>This is a school-related submission, not an appearance ranking.</span></label>
-<button>Upload picture</button><p id="upload-msg" role="status"></p>
+<h2>Unggah gambar</h2>
+<label>Judul<input name="title" required maxlength="70"></label>
+<label>Kategori<select name="category"><option value="artwork">Karya seni</option><option value="club">Klub</option><option value="project">Proyek</option><option value="event">Acara</option><option value="school-life">Kegiatan sekolah</option></select></label>
+<label>Deskripsi<textarea name="description" maxlength="180"></textarea></label>
+<label>Gambar<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG, atau WEBP · maks. 1,4 MB</small></label>
+<label class="check"><input name="permission" value="yes" type="checkbox" required><span>Saya memiliki izin untuk mengunggah gambar ini dan persetujuan dari orang yang dapat dikenali, termasuk wali jika diperlukan.</span></label>
+<label class="check"><input name="content" value="yes" type="checkbox" required><span>Ini adalah karya terkait sekolah, bukan pemeringkatan penampilan.</span></label>
+<button>Unggah gambar</button><p id="upload-msg" role="status"></p>
 </form>
-<button id="logout" class="secondary">Sign out</button><div id="admin-list" class="cards"></div>
+<button id="logout" class="secondary">Keluar</button><div id="admin-list" class="cards"></div>
 </div>
 </section>
 </main>

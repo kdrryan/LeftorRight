@@ -2,7 +2,6 @@
 
 const MAX_IMAGE_BYTES = 1_400_000;
 const MAX_TOTAL_IMAGE_BYTES = 400 * 1024 * 1024;
-const CATEGORIES = new Set(['artwork', 'club', 'project', 'event', 'school-life']);
 const encoder = new TextEncoder();
 const schemaPromises = new WeakMap();
 const rateBuckets = new Map();
@@ -143,12 +142,12 @@ async function handleApi(request, env, url) {
   }
 
   if (method === 'GET' && route === '/api/pair') {
-    const result = await db.prepare('SELECT id, title, category, description, image FROM entries WHERE active = 1 ORDER BY RANDOM() LIMIT 2').all();
+    const result = await db.prepare('SELECT id, title, description, image FROM entries WHERE active = 1 ORDER BY RANDOM() LIMIT 2').all();
     return json({ pair: result.results.length === 2 ? result.results : null });
   }
 
   if (method === 'GET' && route === '/api/leaderboard') {
-    const result = await db.prepare('SELECT id, title, category, image, rating, votes, votes * 10 AS points FROM entries WHERE active = 1 AND votes > 0 ORDER BY votes DESC, id ASC LIMIT 30').all();
+    const result = await db.prepare('SELECT id, title, image, rating, votes, votes * 10 AS points FROM entries WHERE active = 1 AND votes > 0 ORDER BY votes DESC, id ASC LIMIT 30').all();
     return json({ entries: result.results });
   }
 
@@ -205,7 +204,7 @@ async function handleApi(request, env, url) {
     }
 
     if (method === 'GET' && route === '/api/admin/list') {
-      const result = await db.prepare('SELECT id, title, category, description, image, rating, votes, active, created FROM entries ORDER BY created DESC LIMIT 300').all();
+      const result = await db.prepare('SELECT id, title, description, image, rating, votes, active, created FROM entries ORDER BY created DESC LIMIT 300').all();
       return json({ entries: result.results });
     }
 
@@ -214,13 +213,12 @@ async function handleApi(request, env, url) {
       if (length > MAX_IMAGE_BYTES + 30_000) return json({ error: 'Image too large. The maximum is 1.4 MB.' }, 413);
       const form = await request.formData();
       const title = String(form.get('title') || '').trim().slice(0, 70);
-      const category = String(form.get('category') || '');
       const description = String(form.get('description') || '').trim().slice(0, 180);
       const permission = form.get('permission');
       const content = form.get('content');
       const file = form.get('image');
 
-      if (title.length < 2 || !CATEGORIES.has(category) || permission !== 'yes' || content !== 'yes') {
+      if (title.length < 2 || permission !== 'yes' || content !== 'yes') {
         return json({ error: 'Complete all fields and confirm image permissions.' }, 400);
       }
       if (!file || typeof file.arrayBuffer !== 'function' || !file.size || file.size > MAX_IMAGE_BYTES) {
@@ -239,7 +237,7 @@ async function handleApi(request, env, url) {
       const key = crypto.randomUUID();
       await db.batch([
         db.prepare('INSERT INTO images(key, content_type, data, size) VALUES(?, ?, ?, ?)').bind(key, type, bytes, bytes.length),
-        db.prepare('INSERT INTO entries(title, category, description, image) VALUES(?, ?, ?, ?)').bind(title, category, description, '/uploads/' + key)
+        db.prepare('INSERT INTO entries(title, category, description, image) VALUES(?, '', ?, ?)').bind(title, description, '/uploads/' + key)
       ]);
       return json({ ok: true }, 201);
     }

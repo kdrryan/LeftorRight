@@ -59,3 +59,43 @@ h1{font-size:26px}
 .cards article{padding:9px}
 .cards h3{font-size:14px}
 }
+
+/* Keep both voting choices visible side by side on phones. */
+@media(max-width:620px){
+  .pair{
+    grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);
+    gap:7px;
+    align-items:stretch;
+    margin:14px 0;
+  }
+  .submission{
+    padding-bottom:10px;
+    border-radius:8px;
+  }
+  .submission img{
+    height:clamp(105px,34vw,150px);
+  }
+  .submission h2{
+    font-size:13px;
+    line-height:1.25;
+    padding:0 5px;
+    margin:9px 0;
+    overflow-wrap:anywhere;
+  }
+  .submission button{
+    width:92%;
+    padding:9px 3px;
+    font-size:11px;
+    white-space:normal;
+  }
+  .versus{
+    align-self:center;
+    font-size:10px;
+  }
+}
+@media(max-width:360px){
+  .pair{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:5px}
+  .submission img{height:110px}
+  .submission h2{font-size:12px}
+  .submission button{font-size:10px}
+}

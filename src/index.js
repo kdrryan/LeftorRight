@@ -264,6 +264,9 @@ async function handleImage(url, env) {
     bytes = new Uint8Array(row.data);
   } else if (ArrayBuffer.isView(row.data)) {
     bytes = new Uint8Array(row.data.buffer, row.data.byteOffset, row.data.byteLength);
+  } else if (Array.isArray(row.data)) {
+    // D1 converts BLOB values to JavaScript number arrays when reading them.
+    bytes = Uint8Array.from(row.data);
   } else if (typeof row.data === 'string') {
     const binary = atob(row.data);
     bytes = Uint8Array.from(binary, character => character.charCodeAt(0));

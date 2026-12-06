@@ -53,40 +53,101 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
 async function loadTop(){try{const d=await api('/api/leaderboard');$('#leaderboard').innerHTML=d.entries.map((e,i)=>'<article><div class="rank">#'+(i+1)+' · '+Math.round(e.rating)+' poin</div><img loading="lazy" decoding="async" src="'+e.image+'" alt=""><h3></h3><p>'+categoryName(e.category)+' · '+e.votes+' votes</p></article>').join('');[...$('#leaderboard').querySelectorAll('h3')].forEach((h,i)=>h.textContent=d.entries[i].title)}catch(e){$('#leaderboard').textContent=e.message}}
 async function checkAdmin(){try{await api('/api/admin/list');$('#login').hidden=true;$('#dashboard').hidden=false;loadAdmin()}catch{$('#login').hidden=false;$('#dashboard').hidden=true}}
 $('#login').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#password').value})});$('#password').value='';checkAdmin()}catch(err){showMsg('#login-msg',translateError(err.message))}};
+let selectedUploadFiles=[];
+function clearUploadPreviews(){
+  $('#upload-preview').replaceChildren();
+}
+function renderUploadPreviews(files){
+  selectedUploadFiles=Array.from(files||[]);
+  clearUploadPreviews();
+  if(selectedUploadFiles.length>50){
+    selectedUploadFiles=[];
+    $('#upload').elements.image.value='';
+    showMsg('#upload-msg','Maksimal 50 foto dalam satu batch.');
+    return;
+  }
+  selectedUploadFiles.forEach((file,index)=>{
+    const card=document.createElement('div');
+    card.className='upload-item';
+    const img=document.createElement('img');
+    img.alt='Pratinjau foto '+(index+1);
+    img.src=URL.createObjectURL(file);
+    const fields=document.createElement('div');
+    fields.className='upload-item-fields';
+    const filename=document.createElement('small');
+    filename.textContent=file.name+' · '+(file.size/1024).toFixed(0)+' KB';
+    const label=document.createElement('label');
+    label.textContent='Judul foto '+(index+1);
+    const input=document.createElement('input');
+    input.type='text';
+    input.maxLength=70;
+    input.required=true;
+    input.placeholder='Tulis judul untuk foto ini';
+    input.dataset.uploadTitle=String(index);
+    label.append(input);
+    const status=document.createElement('small');
+    status.className='upload-item-status';
+    status.textContent='Menunggu diunggah';
+    status.dataset.uploadStatus=String(index);
+    fields.append(filename,label,status);
+    card.append(img,fields);
+    $('#upload-preview').append(card);
+  });
+  showMsg('#upload-msg',selectedUploadFiles.length+' foto dipilih. Isi judul setiap foto sebelum mengunggah.');
+}
+$('#upload').elements.image.addEventListener('change',e=>renderUploadPreviews(e.target.files));
 $('#upload').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget;
   const button=form.querySelector('button[type="submit"]');
-  const file=form.elements.image.files[0];
-  if(!form.reportValidity()) { showMsg('#upload-msg','Harap lengkapi semua kolom yang wajib diisi.'); return; }
-  if(!file) { showMsg('#upload-msg','Pilih gambar terlebih dahulu.'); return; }
-  if(file.size>1_400_000) { showMsg('#upload-msg','Ukuran gambar terlalu besar. Pilih JPG, PNG, atau WEBP di bawah 1,4 MB.'); return; }
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)) { showMsg('#upload-msg','Gunakan gambar JPG, PNG, atau WEBP.'); return; }
+  if(!form.reportValidity()){showMsg('#upload-msg','Lengkapi kategori dan konfirmasi izin penggunaan gambar.');return;}
+  const files=selectedUploadFiles.slice();
+  if(!files.length){showMsg('#upload-msg','Pilih setidaknya satu foto.');return;}
+  const titles=files.map((_,i)=>$('#upload-preview').querySelector('[data-upload-title="'+i+'"]').value.trim());
+  if(titles.some(title=>!title)){showMsg('#upload-msg','Isi judul untuk setiap foto terlebih dahulu.');return;}
+  const invalid=files.find(file=>!['image/jpeg','image/png','image/webp'].includes(file.type));
+  if(invalid){showMsg('#upload-msg','Gunakan hanya foto JPG, PNG, atau WEBP.');return;}
   button.disabled=true;
-  showMsg('#upload-msg','Mengunggah… jangan tutup halaman ini.');
-  try {
-    const fd=new FormData(form);
-    showMsg('#upload-msg','Mengompres gambar agar lebih ringan…');
-    const optimized=await compressImage(file);
-    fd.set('image',optimized,optimized.name);
-    showMsg('#upload-msg','Mengunggah gambar yang sudah dioptimalkan…');
-    await api('/api/admin/upload',{method:'POST',body:fd});
-    form.reset();
-    showMsg('#upload-msg','Gambar berhasil diunggah dan ditampilkan.');
-    await loadAdmin();
-  } catch(err) {
-    showMsg('#upload-msg','Gagal mengunggah: '+translateError(err.message||'Silakan coba lagi.'));
-  } finally {
+  let success=0,failed=0;
+  const category=form.elements.category.value;
+  const description=form.elements.description.value;
+  const permission=form.elements.permission.checked;
+  const content=form.elements.content.checked;
+  try{
+    for(let i=0;i<files.length;i++){
+      const status=$('#upload-preview').querySelector('[data-upload-status="'+i+'"]');
+      status.textContent='Mengompres foto…';
+      showMsg('#upload-msg','Memproses foto '+(i+1)+' dari '+files.length+'…');
+      try{
+        const optimized=await compressImage(files[i]);
+        const fd=new FormData();
+        fd.append('title',titles[i]);
+        fd.append('category',category);
+        fd.append('description',description);
+        fd.append('permission',permission?'yes':'');
+        fd.append('content',content?'yes':'');
+        fd.append('image',optimized,optimized.name);
+        status.textContent='Mengunggah…';
+        await api('/api/admin/upload',{method:'POST',body:fd});
+        status.textContent='Berhasil diunggah';
+        status.classList.add('success');
+        success++;
+      }catch(err){
+        status.textContent='Gagal: '+translateError(err.message||'Coba lagi');
+        status.classList.add('failed');
+        failed++;
+      }
+    }
+    showMsg('#upload-msg','Selesai: '+success+' berhasil, '+failed+' gagal dari '+files.length+' foto.');
+    if(success>0) await loadAdmin();
+    if(failed===0){
+      form.reset();
+      selectedUploadFiles=[];
+      clearUploadPreviews();
+    }
+  }finally{
     button.disabled=false;
   }
-});
-$('#upload').elements.image.addEventListener('change',e=>{
-  const file=e.target.files[0];
-  if(file) showMsg('#upload-msg','Dipilih: '+file.name+' ('+(file.size/1024).toFixed(0)+' KB). Tekan Unggah gambar.');
-});
-$('#upload').querySelector('button').type='submit';
-$('#upload').querySelector('button').addEventListener('click',()=>{
-  if(!$('#upload').checkValidity()) showMsg('#upload-msg','Lengkapi judul, pilih gambar, dan centang kedua kotak konfirmasi.');
 });
 async function loadAdmin(){try{const d=await api('/api/admin/list');$('#admin-list').innerHTML=d.entries.map((x,i)=>'<article><img loading="lazy" decoding="async" src="'+x.image+'" alt=""><h3></h3><p>'+categoryName(x.category)+' · '+x.votes+' votes · '+(x.active?'Ditampilkan':'Disembunyikan')+'</p><button data-hide="'+x.id+'" data-active="'+(x.active?0:1)+'">'+(x.active?'Sembunyikan':'Tampilkan')+'</button> <button data-delete="'+x.id+'">Hapus</button></article>').join('');[...$('#admin-list').querySelectorAll('h3')].forEach((h,i)=>h.textContent=d.entries[i].title);$('#admin-list').querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{await api('/api/admin/entry/'+b.dataset.hide,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:Number(b.dataset.active)})});loadAdmin()});$('#admin-list').querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus karya ini?')){await api('/api/admin/entry/'+b.dataset.delete,{method:'DELETE'});loadAdmin()}})}catch(e){showMsg('#login-msg',translateError(e.message))}}
 $('#logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST'});$('#dashboard').hidden=true;$('#login').hidden=false};

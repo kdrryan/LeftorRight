@@ -5,11 +5,11 @@ const categoryNames={'artwork':'Karya seni','club':'Klub','project':'Proyek','ev
 function categoryName(value){return categoryNames[value]||value}
 function translateError(message){
  const errors={
- 'You already voted on this pair.':'Kamu sudah memilih pasangan ini.',
- 'This pair is no longer available.':'Pasangan ini sudah tidak tersedia.',
- 'Invalid vote.':'Pilihan tidak valid.',
- 'Please slow down.':'Terlalu cepat. Coba lagi sebentar.',
- 'Refresh and try again.':'Muat ulang halaman lalu coba lagi.',
+ 'You already voted on this pair.':'Sabarr.',
+ 'This pair is no longer available.':'Pasangan sudah tidak tersedia.',
+ 'Invalid vote.':'Pilihan ga valid.',
+ 'Please slow down.':'bentar, coba lagi.',
+ 'Refresh and try again.':'Refresh website.',
  'Incorrect password.':'Kata sandi salah.',
  'Too many attempts. Try later.':'Terlalu banyak percobaan. Coba lagi nanti.',
  'Administrator sign-in required.':'Silakan masuk sebagai admin.',

@@ -1,8 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s);
 let current=null;
-const categoryNames={'artwork':'Karya seni','club':'Klub','project':'Proyek','event':'Acara','school-life':'Kegiatan sekolah'};
-function categoryName(value){return categoryNames[value]||value}
 function translateError(message){
  const errors={
  'You already voted on this pair.':'Sabarr.',
@@ -133,7 +131,7 @@ $('#upload').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget;
   const button=form.querySelector('button[type="submit"]');
-  if(!form.reportValidity()){showMsg('#upload-msg','Lengkapi kategori dan konfirmasi izin penggunaan gambar.');return;}
+  if(!form.reportValidity()){showMsg('#upload-msg','Lengkapi semua kolom dan konfirmasi izin penggunaan gambar.');return;}
   const files=selectedUploadFiles.slice();
   if(!files.length){showMsg('#upload-msg','Pilih setidaknya satu foto.');return;}
   const titles=files.map((_,i)=>$('#upload-preview').querySelector('[data-upload-title="'+i+'"]').value.trim());
@@ -142,7 +140,6 @@ $('#upload').addEventListener('submit',async e=>{
   if(invalid){showMsg('#upload-msg','Gunakan hanya foto JPG, PNG, atau WEBP.');return;}
   button.disabled=true;
   let success=0,failed=0;
-  const category=form.elements.category.value;
   const description=form.elements.description.value;
   const permission=form.elements.permission.checked;
   const content=form.elements.content.checked;
@@ -155,7 +152,6 @@ $('#upload').addEventListener('submit',async e=>{
         const optimized=await compressImage(files[i]);
         const fd=new FormData();
         fd.append('title',titles[i]);
-        fd.append('category',category);
         fd.append('description',description);
         fd.append('permission',permission?'yes':'');
         fd.append('content',content?'yes':'');

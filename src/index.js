@@ -277,7 +277,7 @@ async function handleImage(url, env) {
   return new Response(bytes, {
     headers: {
       'Content-Type': row.content_type,
-      'Cache-Control': 'public, max-age=86400, immutable',
+      'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff'
     }
   });

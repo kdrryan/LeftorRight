@@ -10,14 +10,23 @@ const rateBuckets = new Map();
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS entries (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, category TEXT NOT NULL, description TEXT DEFAULT '', image TEXT NOT NULL, rating REAL DEFAULT 1000, votes INTEGER DEFAULT 0, active INTEGER DEFAULT 1, created TEXT DEFAULT CURRENT_TIMESTAMP)",
   "CREATE INDEX IF NOT EXISTS idx_entries_active_rating ON entries(active, rating DESC, votes DESC)",
-  "CREATE TABLE IF NOT EXISTS votes (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, pair TEXT NOT NULL, UNIQUE(voter, pair))",
+  "CREATE TABLE IF NOT EXISTS votes (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, pair TEXT NOT NULL, selected_id INTEGER, UNIQUE(voter, pair))",
   "CREATE TABLE IF NOT EXISTS images (key TEXT PRIMARY KEY, content_type TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)"
 ].join(';') + ';';
 
 async function ensureSchema(db) {
   let pending = schemaPromises.get(db);
   if (!pending) {
-    pending = db.exec(SCHEMA);
+    pending = (async () => {
+      await db.exec(SCHEMA);
+      const columns = await db.prepare('PRAGMA table_info(votes)').all();
+      if (!columns.results.some(column => column.name === 'selected_id')) {
+        await db.exec('ALTER TABLE votes ADD COLUMN selected_id INTEGER');
+        // Previous counts included both winners and losers, so they cannot be
+        // converted into true vote totals. Start accurate totals from migration.
+        await db.exec('UPDATE entries SET votes = 0');
+      }
+    })();
     schemaPromises.set(db, pending);
   }
   await pending;
@@ -153,9 +162,9 @@ async function handleApi(request, env, url) {
     const expectedWinner = 1 / (1 + Math.pow(10, (loser.rating - winner.rating) / 400));
     try {
       await db.batch([
-        db.prepare('INSERT INTO votes(voter, pair) VALUES(?, ?)').bind(voter, pair),
+        db.prepare('INSERT INTO votes(voter, pair, selected_id) VALUES(?, ?, ?)').bind(voter, pair, winner.id),
         db.prepare('UPDATE entries SET rating = rating + ?, votes = votes + 1 WHERE id = ?').bind(32 * (1 - expectedWinner), winner.id),
-        db.prepare('UPDATE entries SET rating = rating + ?, votes = votes + 1 WHERE id = ?').bind(-32 * expectedWinner, loser.id)
+        db.prepare('UPDATE entries SET rating = rating + ? WHERE id = ?').bind(-32 * expectedWinner, loser.id)
       ]);
     } catch (error) {
       if (/unique|constraint/i.test(String(error && error.message))) return json({ error: 'You already voted on this pair.' }, 409);

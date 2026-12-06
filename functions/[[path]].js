@@ -1,4 +1,4 @@
-const WORKER_ORIGIN = 'https://left-or-right.christainmichael22.workers.dev';
+const WORKER_ORIGIN = 'https://left-or-right.behindlor.workers.dev';
 
 export async function onRequest(context) {
   const incoming = new URL(context.request.url);

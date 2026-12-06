@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{font-family:Arial,Helvetica,sans-serif;color:#1c1e21;background:#f0f2f5}
-body{margin:0;min-height:100vh}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 header{background:#1877f2;color:#fff;padding:13px max(16px,calc((100% - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-size:22px;font-weight:700;color:#fff;text-decoration:none;white-space:nowrap}
 nav{display:flex;gap:5px}
@@ -8,7 +8,7 @@ button{border:0;border-radius:7px;padding:11px 16px;background:#1877f2;color:whi
 button:hover{filter:brightness(.96)}
 nav button{background:transparent;color:#fff}
 nav button.active,nav button:hover{background:#ffffff2b}
-main{max-width:980px;margin:28px auto;padding:0 16px;min-height:70vh}
+main{width:100%;max-width:980px;flex:1 0 auto;min-height:0;margin:12px auto;padding:0 16px}
 .page{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px #00000012}
 .page[hidden],#pair[hidden],#skip[hidden],#dashboard[hidden],#login[hidden]{display:none!important}
 h1{font-size:30px;margin:0 0 7px}
@@ -19,7 +19,7 @@ p{line-height:1.5}
 .message{background:#f0f2f5;padding:12px 14px;border-radius:8px;margin:14px 0;color:#4b4f56;font-size:14px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:8px;margin:20px -12px}
 .submission{border:1px solid #dddfe2;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:16px;background:#fff;min-width:0}
-.submission img{display:block;width:100%;height:580px;object-fit:cover;background:#e4e6eb}
+.submission img{display:block;width:100%;height:clamp(180px,38svh,420px);object-fit:cover;background:#e4e6eb}
 .submission h2{font-size:18px;padding:0 12px;margin:14px 0}
 .submission button{width:85%;max-width:250px}
 .versus{text-align:center;color:#65676b;font-size:13px;font-weight:700}
@@ -42,13 +42,13 @@ p{line-height:1.5}
 .panel .check input{margin-top:3px;flex:0 0 auto}
 .panel .check span{flex:1}
 .panel p{font-size:13px;color:#65676b;margin:10px 0 0}
-footer{max-width:980px;margin:0 auto;padding:22px 16px 30px;color:#65676b;font-size:12px}
+footer{width:100%;max-width:980px;margin:0 auto;padding:7px 16px 9px;color:#65676b;font-size:12px;flex:0 0 auto}
 @media(max-width:620px){
 header{align-items:center;flex-wrap:wrap;padding:12px 16px}
 .brand{font-size:20px}
 nav{gap:2px}
 nav button{padding:9px 10px;font-size:12px}
-main{margin:14px auto}
+main{margin:8px auto;flex:1 0 auto}
 .page{padding:18px}
 h1{font-size:26px}
 .pair{grid-template-columns:1fr;gap:11px}
@@ -75,7 +75,7 @@ h1{font-size:26px}
     border-radius:8px;
   }
   .submission img{
-    height:clamp(220px,62vw,310px);
+    height:clamp(130px,30svh,240px);
   }
   .submission h2{
     font-size:13px;
@@ -97,7 +97,7 @@ h1{font-size:26px}
 }
 @media(max-width:360px){
   .pair{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:3px}
-  .submission img{height:195px}
+  .submission img{height:clamp(120px,27svh,190px)}
   .submission h2{font-size:12px}
   .submission button{font-size:10px}
 }
@@ -115,3 +115,22 @@ h1{font-size:26px}
 @media(max-width:420px){.upload-item{grid-template-columns:76px minmax(0,1fr);gap:9px;padding:7px}.upload-item img{width:76px;height:76px}}
 
 #vote img,#top img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+
+/* Keep the main voting screen within the visible device height. */
+@media(min-width:621px){
+  #vote{padding-top:18px;padding-bottom:18px}
+  #vote .page-title{margin-bottom:10px}
+  #vote .message{margin:8px 0}
+  #vote .pair{margin-top:10px;margin-bottom:10px}
+  #vote .submission{padding-bottom:10px}
+  #vote .submission h2{margin:8px 0}
+  #vote .fine{margin-top:9px}
+}
+@media(max-width:620px){
+  #vote{padding:13px}
+  #vote .page-title{margin-bottom:8px}
+  #vote .message{padding:8px 10px;margin:7px 0;font-size:12px}
+  #vote .pair{margin-top:8px;margin-bottom:8px}
+  #vote .fine{margin-top:7px}
+  footer{padding:5px 16px 7px}
+}

@@ -10,7 +10,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS entries (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, category TEXT NOT NULL, description TEXT DEFAULT '', image TEXT NOT NULL, rating REAL DEFAULT 1000, votes INTEGER DEFAULT 0, active INTEGER DEFAULT 1, created TEXT DEFAULT CURRENT_TIMESTAMP)",
   "CREATE INDEX IF NOT EXISTS idx_entries_active_rating ON entries(active, rating DESC, votes DESC)",
   "CREATE TABLE IF NOT EXISTS votes (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, pair TEXT NOT NULL, selected_id INTEGER, UNIQUE(voter, pair))",
-  "CREATE TABLE IF NOT EXISTS images (key TEXT PRIMARY KEY, content_type TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)"
+  "CREATE TABLE IF NOT EXISTS images (key TEXT PRIMARY KEY, content_type TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)",
+  "CREATE TABLE IF NOT EXISTS display_history (voter TEXT NOT NULL, round_no INTEGER NOT NULL, entry_id INTEGER NOT NULL, PRIMARY KEY(voter, round_no, entry_id))",
+  "CREATE INDEX IF NOT EXISTS idx_display_history_recent ON display_history(voter, round_no DESC)"
 ].join(';') + ';';
 
 async function ensureSchema(db) {
@@ -124,7 +126,7 @@ function imageType(bytes) {
   return null;
 }
 
-async function handleApi(request, env, url) {
+async function handleApi(request, env, url, voterId) {
   const route = url.pathname;
   const method = request.method;
   const db = env.DB;
@@ -142,8 +144,34 @@ async function handleApi(request, env, url) {
   }
 
   if (method === 'GET' && route === '/api/pair') {
-    const result = await db.prepare('SELECT id, title, description, image FROM entries WHERE active = 1 ORDER BY RANDOM() LIMIT 2').all();
-    return json({ pair: result.results.length === 2 ? result.results : null });
+    // Each successful pair is one round. Exclude every photo shown in the
+    // previous three rounds for this browser, then choose uniformly at random.
+    const roundRow = await db.prepare(
+      'SELECT COALESCE(MAX(round_no), 0) + 1 AS next_round FROM display_history WHERE voter = ?'
+    ).bind(voterId).first();
+    const roundNo = Number(roundRow.next_round);
+    const cooldownFrom = roundNo - 3;
+    const result = await db.prepare(
+      'SELECT id, title, description, image FROM entries ' +
+      'WHERE active = 1 AND id NOT IN (' +
+      'SELECT entry_id FROM display_history WHERE voter = ? AND round_no >= ?' +
+      ') ORDER BY RANDOM() LIMIT 2'
+    ).bind(voterId, cooldownFrom).all();
+
+    if (result.results.length !== 2) {
+      return json({ pair: null, reason: 'cooldown' });
+    }
+
+    await db.batch([
+      db.prepare('INSERT INTO display_history(voter, round_no, entry_id) VALUES(?, ?, ?)')
+        .bind(voterId, roundNo, result.results[0].id),
+      db.prepare('INSERT INTO display_history(voter, round_no, entry_id) VALUES(?, ?, ?)')
+        .bind(voterId, roundNo, result.results[1].id),
+      // Keep only the three most recent rounds; older appearances are eligible again.
+      db.prepare('DELETE FROM display_history WHERE voter = ? AND round_no < ?')
+        .bind(voterId, roundNo - 2)
+    ]);
+    return json({ pair: result.results, round: roundNo });
   }
 
   if (method === 'GET' && route === '/api/leaderboard') {
@@ -306,7 +334,7 @@ export default {
       let response;
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'OPTIONS') response = new Response(null, { status: 204 });
-        else response = await handleApi(request, env, url);
+        else response = await handleApi(request, env, url, voter);
       } else if (url.pathname.startsWith('/uploads/')) {
         response = request.method === 'GET' ? await handleImage(url, env) : new Response('Method not allowed', { status: 405 });
       } else if (env.ASSETS) {

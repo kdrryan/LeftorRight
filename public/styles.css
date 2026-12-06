@@ -111,3 +111,5 @@ h1{font-size:26px}
 .upload-item-status.success{color:#16803c}
 .upload-item-status.failed{color:#c62828}
 @media(max-width:420px){.upload-item{grid-template-columns:76px minmax(0,1fr);gap:9px;padding:7px}.upload-item img{width:76px;height:76px}}
+
+#vote img,#top img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}

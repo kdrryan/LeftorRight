@@ -328,13 +328,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const voter = cookieValue(request, 'voter');
-    const newVoterCookie = voter ? null : setCookie('voter', crypto.randomUUID(), 365 * 24 * 60 * 60);
+    const effectiveVoter = voter || crypto.randomUUID();
+    const newVoterCookie = voter ? null : setCookie('voter', effectiveVoter, 365 * 24 * 60 * 60);
 
     try {
       let response;
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'OPTIONS') response = new Response(null, { status: 204 });
-        else response = await handleApi(request, env, url, voter);
+        else response = await handleApi(request, env, url, effectiveVoter);
       } else if (url.pathname.startsWith('/uploads/')) {
         response = request.method === 'GET' ? await handleImage(url, env) : new Response('Method not allowed', { status: 405 });
       } else if (env.ASSETS) {

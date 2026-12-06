@@ -259,7 +259,18 @@ async function handleImage(url, env) {
   await ensureSchema(env.DB);
   const row = await env.DB.prepare('SELECT content_type, data FROM images WHERE key = ?').bind(match[1]).first();
   if (!row) return new Response('Not found', { status: 404 });
-  const bytes = row.data instanceof ArrayBuffer ? new Uint8Array(row.data) : row.data;
+  let bytes;
+  if (row.data instanceof ArrayBuffer) {
+    bytes = new Uint8Array(row.data);
+  } else if (ArrayBuffer.isView(row.data)) {
+    bytes = new Uint8Array(row.data.buffer, row.data.byteOffset, row.data.byteLength);
+  } else if (typeof row.data === 'string') {
+    const binary = atob(row.data);
+    bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+  } else {
+    return new Response('Stored image data is unreadable', { status: 500 });
+  }
+  if (!bytes.byteLength) return new Response('Stored image is empty', { status: 500 });
   return new Response(bytes, {
     headers: {
       'Content-Type': row.content_type,

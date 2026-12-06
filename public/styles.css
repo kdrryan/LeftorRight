@@ -99,3 +99,15 @@ h1{font-size:26px}
   .submission h2{font-size:12px}
   .submission button{font-size:10px}
 }
+
+/* Bulk upload previews */
+.upload-preview{display:grid;gap:10px;margin:14px 0}
+.upload-item{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid #dddfe2;border-radius:9px;padding:9px}
+.upload-item img{width:92px;height:92px;object-fit:cover;border-radius:7px;background:#e4e6eb}
+.upload-item-fields{min-width:0}
+.upload-item-fields small{display:block;color:#65676b;font-size:11px;overflow-wrap:anywhere}
+.upload-item-fields label{display:block;margin:7px 0 0;font-size:13px;font-weight:600}
+.upload-item-fields input{display:block;width:100%;padding:10px;margin:5px 0;border:1px solid #ccd0d5;border-radius:7px;font:inherit}
+.upload-item-status.success{color:#16803c}
+.upload-item-status.failed{color:#c62828}
+@media(max-width:420px){.upload-item{grid-template-columns:76px minmax(0,1fr);gap:9px;padding:7px}.upload-item img{width:76px;height:76px}}

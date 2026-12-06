@@ -17,7 +17,7 @@ p{line-height:1.5}
 .page-title{margin-bottom:18px}
 .page-title p{margin:0;color:#65676b;font-size:14px}
 .message{background:#f0f2f5;padding:12px 14px;border-radius:8px;margin:14px 0;color:#4b4f56;font-size:14px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:14px;margin:20px 0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:8px;margin:20px -12px}
 .submission{border:1px solid #dddfe2;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:16px;background:#fff;min-width:0}
 .submission img{display:block;width:100%;height:580px;object-fit:cover;background:#e4e6eb}
 .submission h2{font-size:18px;padding:0 12px;margin:14px 0}
@@ -63,8 +63,10 @@ h1{font-size:26px}
 /* Keep both voting choices visible side by side on phones. */
 @media(max-width:620px){
   .pair{
-    grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);
-    gap:7px;
+    grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);
+    gap:4px;
+    margin-left:-8px;
+    margin-right:-8px;
     align-items:stretch;
     margin:14px 0;
   }
@@ -94,7 +96,7 @@ h1{font-size:26px}
   }
 }
 @media(max-width:360px){
-  .pair{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:5px}
+  .pair{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:3px}
   .submission img{height:195px}
   .submission h2{font-size:12px}
   .submission button{font-size:10px}

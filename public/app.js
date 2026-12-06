@@ -28,22 +28,31 @@ async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origi
 function showMsg(id,msg){$(id).textContent=msg}
 
 async function compressImage(file){
-  const bitmap=await createImageBitmap(file);
+  let source=null,width=0,height=0,cleanup=()=>{};
   try{
-    const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+    if(typeof createImageBitmap==='function'){
+      try{source=await createImageBitmap(file);width=source.width;height=source.height;cleanup=()=>source.close?.()}catch(_){}
+    }
+    if(!source){
+      const url=URL.createObjectURL(file);
+      cleanup=()=>URL.revokeObjectURL(url);
+      const img=new Image();img.decoding='async';img.src=url;
+      await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Browser tidak dapat membaca file gambar ini.'))});
+      source=img;width=img.naturalWidth;height=img.naturalHeight;
+    }
+    if(!width||!height)throw Error('Ukuran gambar tidak terbaca.');
+    const scale=Math.min(1,1280/Math.max(width,height));
     const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    canvas.getContext('2d',{alpha:false}).drawImage(bitmap,0,0,canvas.width,canvas.height);
+    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    const ctx=canvas.getContext('2d',{alpha:false});
+    if(!ctx)throw Error('Browser tidak mendukung pemrosesan gambar.');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
     let quality=.82;
     let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
-    while(blob&&blob.size>1350000&&quality>.55){
-      quality-=.08;
-      blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
-    }
+    while(blob&&blob.size>1350000&&quality>.55){quality-=.08;blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality))}
     if(!blob||blob.size>1400000)throw Error('Gambar terlalu besar setelah dikompres.');
     return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp'});
-  }finally{bitmap.close?.()}
+  }finally{cleanup()}
 }
 
 async function nextPair(){try{const d=await api('/api/pair');current=d.pair;if(!current){$('#pair').hidden=true;$('#skip').hidden=true;showMsg('#vote-msg','Admin harus mengunggah minimal dua karya yang disetujui terlebih dahulu.');return}$('#vote-msg').textContent='Pilih karya favoritmu.';$('#pair').hidden=false;$('#skip').hidden=false;$('#left-img').loading='eager';$('#right-img').loading='eager';$('#left-img').decoding='async';$('#right-img').decoding='async';$('#left-img').src=current[0].image;$('#right-img').src=current[1].image;$('#left-title').textContent=current[0].title;$('#right-title').textContent=current[1].title}catch(e){showMsg('#vote-msg',translateError(e.message))}}
